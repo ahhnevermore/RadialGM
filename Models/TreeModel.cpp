@@ -113,7 +113,13 @@ QVariant TreeModel::data(const QModelIndex &index, int role) const {
 
 Qt::ItemFlags TreeModel::flags(const QModelIndex &index) const {
   Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-  if (index.isValid()) flags |= Qt::ItemIsDragEnabled | Qt::ItemIsEditable;
+  if (index.isValid()) {
+    // Only enable dragging for items that are NOT top-level folders.
+    if (index.parent().isValid()) {
+      flags |= Qt::ItemIsDragEnabled;
+    }
+    flags |= Qt::ItemIsEditable;
+  }
   Node* node = IndexToNode(index);
   if (node && node->IsRepeated())
     flags |= Qt::ItemIsDropEnabled;
